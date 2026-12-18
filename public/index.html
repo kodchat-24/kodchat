@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f6bea">
+<title>Kodchat</title>
+<script>try{var t=localStorage.getItem('kc_theme');if(t)document.documentElement.dataset.theme=t;var cb=localStorage.getItem('kc_chat_bg');if(cb)document.documentElement.style.setProperty('--chat-bg',cb)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Kirish -->
+<main id="auth" class="auth" hidden>
+  <div class="auth-wrap">
+    <section class="auth-hero">
+      <div class="brand"><img src="logo.svg" alt="" width="46" height="46"><span>Kodchat</span></div>
+      <h1>Gaplashing. Kod yuboring. <em>Jonli</em> ko'ring.</h1>
+      <ul class="feats">
+        <li><span class="fi" data-icon="code"></span><div><b>Kod jonli ochiladi</b><span>Yuborilgan HTML yoki JS ustiga bossangiz, darrov ishlaydi</span></div></li>
+        <li><span class="fi" data-icon="voice"></span><div><b>Ovoz va dumaloq video</b><span>Matn yozmasdan, ovozingiz va yuzingiz bilan</span></div></li>
+        <li><span class="fi" data-icon="phone"></span><div><b>Ovozli va video qo'ng'iroq</b><span>Brauzerning o'zida, hech narsa o'rnatmasdan</span></div></li>
+        <li><span class="fi" data-icon="users"></span><div><b>Guruh, kanal, shaxsiy chat</b><span>Hammasi bitta joyda, telefon raqam bilan</span></div></li>
+      </ul>
+    </section>
+
+    <section class="auth-card">
+      <h2 id="auth-title">Kirish</h2>
+      <p class="lead" id="auth-lead">Telefon raqamingizni kiriting, tasdiqlash kodini yuboramiz.</p>
+
+      <form id="f-phone">
+        <label for="i-phone">Telefon raqam</label>
+        <input id="i-phone" type="tel" inputmode="tel" placeholder="+998 90 123 45 67" autocomplete="tel" required>
+        <button class="primary" type="submit">Kod yuborish</button>
+      </form>
+
+      <form id="f-code" hidden>
+        <div id="dev-hint" class="dev" hidden></div>
+        <label for="i-code">Tasdiqlash kodi</label>
+        <input id="i-code" class="otp" inputmode="numeric" maxlength="5" placeholder="•••••" autocomplete="one-time-code" required>
+        <div id="email-wrap" hidden>
+          <label for="i-email">Gmail manzil</label>
+          <input id="i-email" type="email" placeholder="ism@gmail.com" autocomplete="email" inputmode="email">
+        </div>
+        <div id="pw-wrap" hidden>
+          <label for="i-pw">Parol</label>
+          <input id="i-pw" type="password" autocomplete="current-password">
+        </div>
+        <div id="name-wrap" hidden>
+          <label for="i-name">Ismingiz</label>
+          <input id="i-name" maxlength="40" placeholder="Masalan, Aziz">
+          <label for="i-newpw">Login parol (kamida 6 belgi)</label>
+          <input id="i-newpw" type="password" autocomplete="new-password">
+        </div>
+        <button class="primary" type="submit">Kirish</button>
+        <button class="link" type="button" id="b-back">Raqamni o'zgartirish</button>
+      </form>
+      <button class="link" type="button" id="b-auth-cancel" hidden>Bekor qilish</button>
+    </section>
+  </div>
+</main>
+
+<!-- Ilova -->
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <header class="top">
+      <button class="hb" id="b-menu" type="button" aria-label="Menyu" title="Menyu" data-icon="menu"></button>
+      <label class="search"><span class="si" data-icon="search"></span><input id="q" placeholder="Qidirish" autocomplete="off"></label>
+    </header>
+    <nav class="tabs" id="tabs">
+      <button data-t="all" class="on">Hammasi</button>
+      <button data-t="private">Shaxsiy</button>
+      <button data-t="group">Guruhlar</button>
+      <button data-t="channel">Kanallar</button>
+    </nav>
+    <div id="list" class="list"></div>
+    <button class="fab" id="b-new" type="button" aria-label="Yangi chat" title="Yangi chat" data-icon="pencil"></button>
+    <button class="fab fab-ai" id="b-ai" type="button" aria-label="Kodchat AI"><img src="/robot.svg" alt=""><span class="fab-tip" aria-hidden="true">Kodchat AI</span></button>
+  </aside>
+
+  <nav class="mnav" id="mnav" aria-label="Asosiy">
+  <button type="button" data-tab="chats" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Chatlar</span></button>
+  <button type="button" data-tab="contacts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M17 11h6M20 8v6"/></svg><span>Kontaktlar</span></button>
+  <button type="button" data-tab="ai" class="ai-tab"><img class="robot" src="/robot.svg" alt=""><span>Kodchat AI</span></button>
+  <button type="button" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profil</span></button>
+</nav>
+<section class="main" id="main">
+    <div class="empty" id="empty">
+      <svg class="empty-art" viewBox="0 0 220 160" aria-hidden="true">
+        <rect x="14" y="22" width="130" height="62" rx="20" fill="var(--brand)" opacity=".16"/>
+        <rect x="76" y="70" width="130" height="62" rx="20" fill="var(--brand)"/>
+        <path d="M150 124l10 16 6-16z" fill="var(--brand)"/>
+        <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m113 90-12 11 12 11M147 90l12 11-12 11"/></g>
+        <path d="m135 88-9 26" stroke="var(--live)" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="38" cy="44" r="4" fill="var(--brand)"/><circle cx="52" cy="44" r="4" fill="var(--brand)" opacity=".6"/><circle cx="66" cy="44" r="4" fill="var(--brand)" opacity=".3"/>
+      </svg>
+      <h2>Chatni tanlang</h2>
+      <p>Chap tomondan suhbatni oching yoki yangi guruh, kanal, shaxsiy chat yarating. Kod yuborsangiz, ustiga bosish bilan jonli ochiladi.</p>
+    </div>
+
+    <div class="chat" id="chat" hidden>
+      <header class="chat-top">
+        <button class="hb back" id="b-chat-back" type="button" aria-label="Orqaga" data-icon="back"></button>
+        <div class="c-click" id="c-click" role="button" tabindex="0" title="Chat haqida">
+          <div id="c-av" class="av"></div>
+          <div class="c-info"><b id="c-title"></b><span id="c-sub"></span></div>
+        </div>
+        <div class="c-actions">
+          <button class="hb" id="b-call-a" type="button" title="Qo'ng'iroq" aria-label="Qo'ng'iroq" data-icon="phone" hidden></button>
+          <button class="hb" id="b-call-v" type="button" title="Video qo'ng'iroq" aria-label="Video qo'ng'iroq" data-icon="camera" hidden></button>
+          <button class="hb" id="b-info" type="button" title="Ma'lumot" aria-label="Ma'lumot" data-icon="info"></button>
+        </div>
+      </header>
+
+      <div class="msgs-wrap">
+        <div id="msgs" class="msgs"></div>
+        <button class="down" id="b-down" type="button" aria-label="Pastga" hidden><span data-icon="down"></span><i id="down-n" hidden></i></button>
+      </div>
+
+      <div id="composer" class="composer">
+        <div class="comp-row" id="comp-row">
+          <div class="comp-box">
+            <button class="cb" id="b-attach" type="button" title="Rasm yoki fayl" aria-label="Rasm yoki fayl" data-icon="clip"></button>
+            <input type="file" id="f-attach" hidden>
+<input id="f-codefile" type="file" hidden>
+            <button class="cb mode" id="b-mode" type="button" title="Kod rejimi" aria-label="Kod rejimi" data-icon="code"></button>
+            <select id="s-lang" hidden aria-label="Til">
+              <option value="html">HTML</option>
+              <option value="js">JavaScript</option>
+            </select>
+            <textarea id="t-msg" rows="1" placeholder="Xabar yozing" aria-label="Xabar"></textarea>
+          </div>
+          <button class="rbtn" id="b-cam" type="button" title="Dumaloq video" aria-label="Dumaloq video" data-icon="roundVideo"></button>
+          <button class="rbtn" id="b-cfile" type="button" title="Kod fayli yuklash" aria-label="Kod fayli yuklash" data-icon="clip" hidden></button>
+          <button class="rbtn" id="b-view" type="button" title="Kodni ko'rish" aria-label="Kodni ko'rish" data-icon="code" hidden></button>
+          <button class="rbtn" id="b-folder" type="button" title="Papkani zip qilib yuborish" aria-label="Papkani yuborish" hidden></button>
+          <button class="rbtn" id="b-mic" type="button" title="Ovozli xabar" aria-label="Ovozli xabar" data-icon="voice"></button>
+          <button class="rbtn send" id="b-send" type="button" title="Yuborish" aria-label="Yuborish" data-icon="send" hidden></button>
+        </div>
+        <div id="rec" class="rec" hidden>
+          <span class="dot"></span><b id="rec-t">0:00</b>
+          <canvas id="rec-wave" class="rec-wave" width="200" height="28"></canvas>
+          <button class="rec-cancel" id="b-rec-cancel" type="button">Bekor</button>
+          <button class="rbtn send" id="b-rec-send" type="button" aria-label="Yuborish" data-icon="send"></button>
+        </div>
+        <div class="comp-hint" id="comp-hint" hidden><span data-icon="code"></span>Kod rejimi: yuborilgan kod ustiga bosilsa, jonli ochiladi</div>
+      </div>
+      <div id="readonly" class="readonly" hidden>Bu kanalga faqat admin yozadi</div>
+    </div>
+  </section>
+</div>
+
+<!-- Yon menyu -->
+<div id="drawer" class="drawer" aria-hidden="true">
+  <div class="scrim" id="d-scrim"></div>
+  <aside class="d-panel" aria-label="Menyu">
+    <header class="d-head">
+      <div id="me-av" class="av"></div>
+      <button class="d-chev" id="d-chev" type="button" aria-label="Hisoblar" aria-expanded="true" data-icon="chevUp"></button>
+      <div class="d-who"><b id="me-name"></b><span id="me-sub"></span></div>
+    </header>
+    <div class="d-accs" id="d-accs"></div>
+    <nav class="d-menu" id="d-menu"></nav>
+    <footer class="d-foot">Kodchat · versiya 2.0</footer>
+  </aside>
+</div>
+
+<!-- Qo'ng'iroq -->
+<div id="call" class="call" hidden data-state="">
+  <div class="call-bg" id="call-bg"></div>
+  <video id="call-rv" class="rv" autoplay playsinline></video>
+  <video id="call-lv" class="lv" autoplay playsinline muted></video>
+  <div class="call-who">
+    <div id="call-av" class="av"></div>
+    <b id="call-name"></b>
+    <span id="call-status"></span>
+  </div>
+  <div class="call-ctrl">
+    <button id="call-mic" class="cbtn" type="button" aria-label="Mikrofon"></button>
+    <button id="call-cam" class="cbtn" type="button" aria-label="Kamera"></button>
+    <button id="call-flip" class="cbtn" type="button" aria-label="Kamerani almashtirish" title="Kamerani almashtirish">🔄</button>
+    <button id="call-fx" class="cbtn" type="button" aria-label="Effektlar" title="Effektlar">✨</button>
+    <button id="call-end" class="cbtn red" type="button" aria-label="Tugatish" data-icon="phone"></button>
+    <button id="call-accept" class="cbtn green" type="button" aria-label="Javob berish" data-icon="phone"></button>
+  </div>
+</div>
+
+<div id="modal" class="modal" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+<script src="media.js"></script>
+<script src="effects.js"></script>
+<script src="calls.js"></script>
+</body>
+</html>
